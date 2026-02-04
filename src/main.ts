@@ -7,7 +7,8 @@ function uploadFile(
   webStore: any,
   filePath: string,
   publishFlg: string,
-  publishTarget: string
+  publishTarget: string,
+  disribution: string
 ): void {
   const myZipFile = fs.createReadStream(filePath)
   webStore
@@ -34,7 +35,7 @@ function uploadFile(
 
       if (publishFlg === 'true') {
         webStore
-          .publish(publishTarget)
+          .publish(publishTarget, undefined, distribution)
           .then((publishRes: any) => {
             core.debug(publishRes)
           })
@@ -65,6 +66,7 @@ async function run(): Promise<void> {
     const globFlg = core.getInput('glob') as 'true' | 'false'
     const publishFlg = core.getInput('publish') as 'true' | 'false'
     const publishTarget = core.getInput('publish-target')
+    const distribution = core.getInput('distribution')
 
     const webStore = chromeWebstoreUpload({
       extensionId,
@@ -76,12 +78,12 @@ async function run(): Promise<void> {
     if (globFlg === 'true') {
       const files = glob.sync(filePath)
       if (files.length > 0) {
-        uploadFile(webStore, files[0], publishFlg, publishTarget)
+        uploadFile(webStore, files[0], publishFlg, publishTarget, distribution)
       } else {
         core.setFailed('No files to match.')
       }
     } else {
-      uploadFile(webStore, filePath, publishFlg, publishTarget)
+      uploadFile(webStore, filePath, publishFlg, publishTarget, distribution)
     }
   } catch (error) {
     core.setFailed((error as Error).message)
